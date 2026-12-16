@@ -41,24 +41,24 @@ function registerHijaiyahAframeComponent() {
       // Lingkaran aksen di tengah atas (#EBF8F6)
       ctx.fillStyle = '#ebf8f6';
       ctx.beginPath();
-      ctx.arc(256, 205, 130, 0, Math.PI * 2);
+      ctx.arc(256, 195, 148, 0, Math.PI * 2);
       ctx.fill();
 
-      // Huruf Arab (Scheherazade New, #02665C)
+      // Huruf Arab diperbesar agar tetap jelas saat kartu kecil atau agak jauh
       ctx.fillStyle = '#02665c';
-      ctx.font = 'bold 190px "Scheherazade New", "Amiri", "Noto Naskh Arabic", serif';
+      ctx.font = 'bold 235px "Scheherazade New", "Amiri", "Noto Naskh Arabic", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.data.arab, 256, 205);
+      ctx.fillText(this.data.arab, 256, 195);
 
       // Nama huruf (Outfit, #0F172A)
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 52px "Outfit", "DM Sans", sans-serif';
-      ctx.fillText(this.data.nama, 256, 395);
+      ctx.font = 'bold 56px "Outfit", "DM Sans", sans-serif';
+      ctx.fillText(this.data.nama, 256, 392);
 
-      // Cara baca (DM Sans, #64748B)
-      ctx.fillStyle = '#64748b';
-      ctx.font = '600 28px "DM Sans", sans-serif';
+      // Cara baca (DM Sans, #028379)
+      ctx.fillStyle = '#028379';
+      ctx.font = '700 32px "DM Sans", sans-serif';
       ctx.fillText(`Dibaca: ${this.data.latin}`, 256, 446);
 
       const texture = new window.THREE.CanvasTexture(canvas);
@@ -275,10 +275,11 @@ export function initARScanner(elements) {
     registerHijaiyahAframeComponent();
 
     // Bangun A-Frame scene dengan MindAR image tracking
+    // warmupTolerance lebih rendah & missTolerance lebih tinggi agar kartu kecil/sekilas tetap mudah terdeteksi
     const scene = document.createElement('a-scene');
     scene.setAttribute(
       'mindar-image',
-      `imageTargetSrc: ${markerConfig.src}; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;`
+      `imageTargetSrc: ${markerConfig.src}; autoStart: true; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; warmupTolerance: 3; missTolerance: 10;`
     );
     scene.setAttribute('color-space', 'sRGB');
     scene.setAttribute('renderer', 'colorManagement: true, physicallyCorrectLights: true');
@@ -295,11 +296,11 @@ export function initARScanner(elements) {
       const targetEntity = document.createElement('a-entity');
       targetEntity.setAttribute('mindar-image-target', `targetIndex: ${letter.index}`);
 
-      // Kartu visual AR 3D di atas marker
+      // Kartu visual AR 3D di atas marker (diperbesar agar jelas meski kartu kecil)
       const plane = document.createElement('a-plane');
-      plane.setAttribute('position', '0 0 0.05');
-      plane.setAttribute('width', '0.95');
-      plane.setAttribute('height', '0.95');
+      plane.setAttribute('position', '0 0 0.12');
+      plane.setAttribute('width', '1.35');
+      plane.setAttribute('height', '1.35');
       plane.setAttribute('material', 'transparent: true; side: double;');
       plane.setAttribute(
         'hijaiyah-card',
@@ -307,7 +308,7 @@ export function initARScanner(elements) {
       );
       plane.setAttribute(
         'animation',
-        'property: position; to: 0 0.06 0.08; dir: alternate; dur: 1400; loop: true; easing: easeInOutSine'
+        'property: position; to: 0 0.06 0.16; dir: alternate; dur: 1400; loop: true; easing: easeInOutSine'
       );
 
       targetEntity.appendChild(plane);
