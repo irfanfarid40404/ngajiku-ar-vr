@@ -343,6 +343,14 @@
                 </p>
               </div>
 
+              <div id="ar-scan-reticle" class="ar-scan-reticle" aria-hidden="true">
+                <span class="ar-reticle-corner ar-reticle-tl"></span>
+                <span class="ar-reticle-corner ar-reticle-tr"></span>
+                <span class="ar-reticle-corner ar-reticle-bl"></span>
+                <span class="ar-reticle-corner ar-reticle-br"></span>
+                <span class="ar-reticle-hint">Posisikan huruf di dalam kotak</span>
+              </div>
+
               <div id="ar-detected-hud" class="ar-detected-hud" aria-live="polite">
                 <div class="ar-detected-info">
                   <span id="ar-detected-arab" class="ar-detected-arab arabic-font" lang="ar">ا</span>
@@ -367,6 +375,13 @@
                 <button type="button" id="ar-start-btn" class="btn btn-primary">
                   Aktifkan Kamera AR
                 </button>
+                <button type="button" id="ar-free-scan-btn" class="btn btn-quiet" disabled>
+                  Kenali Huruf (Bebas)
+                </button>
+                <button type="button" id="ar-upload-btn" class="btn btn-secondary">
+                  Upload Gambar
+                </button>
+                <input type="file" id="ar-upload-input" accept="image/*" hidden />
                 <button type="button" id="ar-stop-btn" class="btn btn-secondary" disabled>
                   Matikan Kamera
                 </button>
@@ -375,6 +390,7 @@
 
             <div class="ar-status-wrap">
               <div id="ar-status-banner" class="status-banner" role="status"></div>
+              <div id="ar-candidates-row" class="ar-candidates-row" aria-label="Pilihan huruf terdekat"></div>
             </div>
           </div>
 

@@ -1240,6 +1240,123 @@ button:disabled {
   color: var(--brand-50);
 }
 
+/* Focus Reticle for Free Letter Scan */
+.ar-scan-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 210px;
+  height: 210px;
+  transform: translate(-50%, -56%);
+  z-index: 4;
+  pointer-events: none;
+  display: none;
+}
+
+.ar-scan-reticle.visible {
+  display: block;
+}
+
+.ar-reticle-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: #2dd4bf;
+  border-style: solid;
+  border-width: 0;
+}
+
+.ar-reticle-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 3.5px;
+  border-left-width: 3.5px;
+  border-top-left-radius: 10px;
+}
+
+.ar-reticle-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 3.5px;
+  border-right-width: 3.5px;
+  border-top-right-radius: 10px;
+}
+
+.ar-reticle-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 3.5px;
+  border-left-width: 3.5px;
+  border-bottom-left-radius: 10px;
+}
+
+.ar-reticle-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 3.5px;
+  border-right-width: 3.5px;
+  border-bottom-right-radius: 10px;
+}
+
+.ar-reticle-hint {
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background-color: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+.ar-candidates-row {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.ar-candidates-row.visible {
+  display: flex;
+}
+
+.ar-candidates-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-right: 0.2rem;
+}
+
+.ar-candidate-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--brand-200);
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ar-candidate-chip:hover {
+  background-color: var(--brand-50);
+  border-color: var(--brand-500);
+}
+
+.ar-candidate-chip .arabic-font {
+  font-size: 1.25rem;
+  color: var(--brand-800);
+  line-height: 1;
+}
+
 /* Second glass accent allowed (R-10): HUD over live camera feed */
 .ar-detected-hud {
   position: absolute;

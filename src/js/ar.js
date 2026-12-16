@@ -1,5 +1,6 @@
 import { HIJAIYAH_LETTERS } from './hijaiyah.js';
 import { playLetterAudio, stopAudio } from './audio.js';
+import { recognizeFromVideoElement, recognizeFromImageFile } from './hijaiyahRecognizer.js';
 
 const MARKER_SINGLE_ALIF = '/markers/alif.mind';
 const MARKER_ALL_28 = '/markers/targets.mind';
@@ -168,9 +169,14 @@ export function initARScanner(elements) {
   const {
     mountEl,
     placeholderEl,
+    reticleEl,
     startBtn,
+    freeScanBtn,
+    uploadBtn,
+    uploadInput,
     stopBtn,
     statusBannerEl,
+    candidatesRowEl,
     modeTextEl,
     detectedHudEl,
     detectedArabEl,
@@ -187,6 +193,70 @@ export function initARScanner(elements) {
   function clearStatus() {
     statusBannerEl.textContent = '';
     statusBannerEl.className = 'status-banner';
+  }
+
+  function clearCandidates() {
+    if (!candidatesRowEl) return;
+    candidatesRowEl.innerHTML = '';
+    candidatesRowEl.classList.remove('visible');
+  }
+
+  function renderCandidates(candidates) {
+    if (!candidatesRowEl) return;
+    candidatesRowEl.innerHTML = '';
+    if (!candidates || candidates.length === 0) {
+      candidatesRowEl.classList.remove('visible');
+      return;
+    }
+
+    const label = document.createElement('span');
+    label.className = 'ar-candidates-label';
+    label.textContent = 'Kemungkinan huruf:';
+    candidatesRowEl.appendChild(label);
+
+    candidates.forEach(({ letter, score }) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ar-candidate-chip';
+      const pct = Math.round(score * 100);
+      chip.innerHTML = `<span class="arabic-font" lang="ar">${letter.arab}</span><span>${letter.nama} (${pct}%)</span>`;
+      chip.addEventListener('click', async () => {
+        showDetectedHud(letter);
+        const audioRes = await playLetterAudio(letter);
+        showStatus(audioRes.message, audioRes.played ? 'info' : 'warning');
+      });
+      candidatesRowEl.appendChild(chip);
+    });
+
+    candidatesRowEl.classList.add('visible');
+  }
+
+  function applyRecognitionResult(result, sourceLabel) {
+    if (!result || !result.best) {
+      clearCandidates();
+      showStatus(
+        'Huruf belum terlihat jelas di dalam kotak. Pastikan huruf cukup besar, terang, dan kontras dengan latar.',
+        'warning'
+      );
+      return;
+    }
+
+    const { best, candidates, matched } = result;
+    const pct = Math.round(best.score * 100);
+    showDetectedHud(best.letter);
+    renderCandidates(candidates);
+
+    if (matched) {
+      showStatus(
+        `${sourceLabel}: terdeteksi huruf ${best.letter.nama} (${best.letter.arab}, kecocokan ${pct}%).`,
+        'info'
+      );
+    } else {
+      showStatus(
+        `${sourceLabel}: hasil terdekat ${best.letter.nama} (${pct}%). Pilih kandidat lain di bawah jika kurang tepat.`,
+        'warning'
+      );
+    }
   }
 
   function hideDetectedHud() {
@@ -211,6 +281,7 @@ export function initARScanner(elements) {
   async function stopAR() {
     stopAudio();
     hideDetectedHud();
+    clearCandidates();
 
     if (activeSceneEl) {
       try {
@@ -234,8 +305,10 @@ export function initARScanner(elements) {
 
     mountEl.innerHTML = '';
     placeholderEl.classList.remove('hidden');
+    reticleEl?.classList.remove('visible');
     isScanning = false;
     startBtn.disabled = false;
+    if (freeScanBtn) freeScanBtn.disabled = true;
     stopBtn.disabled = true;
   }
 
@@ -330,8 +403,10 @@ export function initARScanner(elements) {
 
     scene.addEventListener('arReady', () => {
       placeholderEl.classList.add('hidden');
+      reticleEl?.classList.add('visible');
       isScanning = true;
       stopBtn.disabled = false;
+      if (freeScanBtn) freeScanBtn.disabled = false;
 
       // Pastikan elemen video dari MindAR tampil di atas background & aktif di Safari/mobile
       mountEl.querySelectorAll('video').forEach((video) => {
@@ -344,7 +419,7 @@ export function initARScanner(elements) {
       });
 
       showStatus(
-        `Kamera aktif (${markerConfig.label}). Arahkan kamera ke kartu Hijaiyah.`,
+        `Kamera aktif (${markerConfig.label}). Arahkan ke kartu AR atau tekan "Kenali Huruf (Bebas)" untuk gambar dari internet/buku.`,
         'info'
       );
     });
@@ -366,6 +441,35 @@ export function initARScanner(elements) {
 
   startBtn.addEventListener('click', startAR);
   stopBtn.addEventListener('click', stopAR);
+
+  freeScanBtn?.addEventListener('click', () => {
+    const videoEl = mountEl.querySelector('video');
+    if (!videoEl) {
+      showStatus('Aktifkan kamera terlebih dahulu sebelum memindai huruf.', 'warning');
+      return;
+    }
+    const result = recognizeFromVideoElement(videoEl);
+    applyRecognitionResult(result, 'Scan kamera bebas');
+  });
+
+  uploadBtn?.addEventListener('click', () => {
+    uploadInput?.click();
+  });
+
+  uploadInput?.addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      showStatus('Menganalisis gambar huruf Hijaiyah...', 'info');
+      const result = await recognizeFromImageFile(file);
+      applyRecognitionResult(result, 'Upload gambar');
+    } catch (err) {
+      clearCandidates();
+      showStatus(err?.message || 'Gagal menganalisis gambar.', 'error');
+    } finally {
+      uploadInput.value = '';
+    }
+  });
 
   playAudioBtn.addEventListener('click', async () => {
     if (!currentDetectedLetter) return;
