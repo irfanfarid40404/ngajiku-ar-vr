@@ -1,0 +1,360 @@
+import { HIJAIYAH_LETTERS } from './hijaiyah.js';
+import { playLetterAudio, stopAudio } from './audio.js';
+
+const MARKER_SINGLE_ALIF = '/markers/alif.mind';
+const MARKER_ALL_28 = '/markers/targets.mind';
+
+let activeSceneEl = null;
+let currentDetectedLetter = null;
+let isScanning = false;
+
+/**
+ * Mendaftarkan komponen A-Frame kustom `hijaiyah-card` untuk merender huruf Arab
+ * ke CanvasTexture agar glyph Arab tampil tajam di atas kartu AR.
+ */
+function registerHijaiyahAframeComponent() {
+  if (typeof window === 'undefined' || !window.AFRAME) return;
+  if (window.AFRAME.components['hijaiyah-card']) return;
+
+  window.AFRAME.registerComponent('hijaiyah-card', {
+    schema: {
+      arab: { type: 'string', default: 'ا' },
+      nama: { type: 'string', default: 'Alif' },
+      latin: { type: 'string', default: 'A' },
+    },
+    init() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Latar belakang kartu AR cream-putih dengan bingkai emerald
+      ctx.fillStyle = '#fdfbf7';
+      ctx.beginPath();
+      ctx.roundRect(16, 16, 480, 480, 48);
+      ctx.fill();
+
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = '#059669';
+      ctx.stroke();
+
+      // Lingkaran aksen di tengah atas
+      ctx.fillStyle = '#ecfdf5';
+      ctx.beginPath();
+      ctx.arc(256, 205, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Huruf Arab
+      ctx.fillStyle = '#047857';
+      ctx.font = 'bold 190px "Amiri", "Noto Naskh Arabic", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(this.data.arab, 256, 205);
+
+      // Nama huruf
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 52px "Nunito", sans-serif';
+      ctx.fillText(this.data.nama, 256, 395);
+
+      // Cara baca
+      ctx.fillStyle = '#4b5563';
+      ctx.font = '600 28px "Nunito", sans-serif';
+      ctx.fillText(`Dibaca: ${this.data.latin}`, 256, 446);
+
+      const texture = new window.THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+
+      const mesh = this.el.getObject3D('mesh');
+      if (mesh) {
+        mesh.material.map = texture;
+        mesh.material.transparent = true;
+        mesh.material.needsUpdate = true;
+      }
+    },
+  });
+}
+
+async function checkFileExists(url) {
+  try {
+    const res = await fetch(url, { method: 'HEAD' });
+    if (!res.ok) return false;
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Menentukan file marker .mind yang tersedia:
+ * 1. Prioritaskan `/markers/targets.mind` (sistem 28 huruf).
+ * 2. Jika belum ada, gunakan `/markers/alif.mind` (pengujian 1 kartu Alif).
+ */
+export async function detectAvailableMarkerConfig() {
+  const hasAll = await checkFileExists(MARKER_ALL_28);
+  if (hasAll) {
+    return {
+      available: true,
+      mode: 'all',
+      src: MARKER_ALL_28,
+      letters: HIJAIYAH_LETTERS,
+      label: 'Mode 28 Huruf Hijaiyah (targets.mind)',
+    };
+  }
+
+  const hasAlif = await checkFileExists(MARKER_SINGLE_ALIF);
+  if (hasAlif) {
+    return {
+      available: true,
+      mode: 'single-alif',
+      src: MARKER_SINGLE_ALIF,
+      letters: [HIJAIYAH_LETTERS[0]],
+      label: 'Mode Uji Kartu Alif (alif.mind)',
+    };
+  }
+
+  return {
+    available: false,
+    mode: 'none',
+    src: null,
+    letters: [],
+    label: 'Belum ada file marker (.mind) di public/markers/',
+  };
+}
+
+/**
+ * Memeriksa izin kamera sebelum MindAR mengambil alih stream.
+ */
+async function verifyCameraPermission() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error(
+      'Browser ini tidak mendukung akses kamera. Gunakan browser modern (Chrome/Safari) melalui HTTPS atau localhost.'
+    );
+  }
+
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'environment' },
+    audio: false,
+  });
+
+  // Lepaskan stream sementara agar MindAR dapat membuka kamera tanpa bentrok
+  stream.getTracks().forEach((track) => track.stop());
+}
+
+function formatCameraError(error) {
+  if (!error) return 'Gagal mengakses kamera.';
+  if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+    return 'Izin kamera ditolak. Mohon izinkan akses kamera pada pengaturan browser Anda, lalu coba lagi.';
+  }
+  if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+    return 'Kamera tidak ditemukan pada perangkat ini.';
+  }
+  if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+    return 'Kamera sedang digunakan oleh aplikasi lain. Tutup aplikasi lain lalu coba lagi.';
+  }
+  return error.message || 'Terjadi kendala saat membuka kamera.';
+}
+
+export function initARScanner(elements) {
+  const {
+    mountEl,
+    placeholderEl,
+    startBtn,
+    stopBtn,
+    statusBannerEl,
+    modeTextEl,
+    detectedHudEl,
+    detectedArabEl,
+    detectedNameEl,
+    detectedSubEl,
+    playAudioBtn,
+  } = elements;
+
+  function showStatus(message, type = 'info') {
+    statusBannerEl.textContent = message;
+    statusBannerEl.className = `status-banner show ${type}`;
+  }
+
+  function clearStatus() {
+    statusBannerEl.textContent = '';
+    statusBannerEl.className = 'status-banner';
+  }
+
+  function hideDetectedHud() {
+    currentDetectedLetter = null;
+    detectedHudEl.classList.remove('visible');
+  }
+
+  function showDetectedHud(letter) {
+    currentDetectedLetter = letter;
+    detectedArabEl.textContent = letter.arab;
+    detectedNameEl.textContent = letter.nama;
+    detectedSubEl.textContent = `Dibaca: ${letter.latin}`;
+    detectedHudEl.classList.add('visible');
+  }
+
+  async function refreshMarkerInfo() {
+    const config = await detectAvailableMarkerConfig();
+    modeTextEl.textContent = config.label;
+    return config;
+  }
+
+  async function stopAR() {
+    stopAudio();
+    hideDetectedHud();
+
+    if (activeSceneEl) {
+      try {
+        const mindarSystem = activeSceneEl.systems?.['mindar-image-system'];
+        if (mindarSystem && typeof mindarSystem.stop === 'function') {
+          mindarSystem.stop();
+        }
+      } catch {
+        // Abaikan error saat membersihkan instance AR
+      }
+      activeSceneEl = null;
+    }
+
+    // Hentikan video stream tersisa jika masih aktif
+    mountEl.querySelectorAll('video').forEach((video) => {
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach((t) => t.stop());
+        video.srcObject = null;
+      }
+    });
+
+    mountEl.innerHTML = '';
+    placeholderEl.classList.remove('hidden');
+    isScanning = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+  }
+
+  async function startAR() {
+    if (isScanning) return;
+    clearStatus();
+    hideDetectedHud();
+
+    if (!window.AFRAME) {
+      showStatus(
+        'Library A-Frame belum termuat. Pastikan koneksi atau bundle Vite berjalan normal.',
+        'error'
+      );
+      return;
+    }
+
+    const markerConfig = await refreshMarkerInfo();
+    if (!markerConfig.available) {
+      showStatus(
+        'Marker AR belum tersedia. Tambahkan file alif.mind (uji 1 kartu) atau targets.mind (28 huruf) ke folder public/markers/. Lihat README untuk panduan.',
+        'warning'
+      );
+      return;
+    }
+
+    startBtn.disabled = true;
+    showStatus('Meminta izin kamera dan menyiapkan MindAR...', 'info');
+
+    try {
+      await verifyCameraPermission();
+    } catch (err) {
+      startBtn.disabled = false;
+      showStatus(formatCameraError(err), 'error');
+      return;
+    }
+
+    registerHijaiyahAframeComponent();
+
+    // Bangun A-Frame scene dengan MindAR image tracking
+    const scene = document.createElement('a-scene');
+    scene.setAttribute(
+      'mindar-image',
+      `imageTargetSrc: ${markerConfig.src}; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;`
+    );
+    scene.setAttribute('color-space', 'sRGB');
+    scene.setAttribute('renderer', 'colorManagement: true, physicallyCorrectLights: true');
+    scene.setAttribute('vr-mode-ui', 'enabled: false');
+    scene.setAttribute('device-orientation-permission-ui', 'enabled: false');
+    scene.setAttribute('embedded', '');
+
+    const camera = document.createElement('a-camera');
+    camera.setAttribute('position', '0 0 0');
+    camera.setAttribute('look-controls', 'enabled: false');
+    scene.appendChild(camera);
+
+    markerConfig.letters.forEach((letter) => {
+      const targetEntity = document.createElement('a-entity');
+      targetEntity.setAttribute('mindar-image-target', `targetIndex: ${letter.index}`);
+
+      // Kartu visual AR 3D di atas marker
+      const plane = document.createElement('a-plane');
+      plane.setAttribute('position', '0 0 0.05');
+      plane.setAttribute('width', '0.95');
+      plane.setAttribute('height', '0.95');
+      plane.setAttribute('material', 'transparent: true; side: double;');
+      plane.setAttribute(
+        'hijaiyah-card',
+        `arab: ${letter.arab}; nama: ${letter.nama}; latin: ${letter.latin}`
+      );
+      plane.setAttribute(
+        'animation',
+        'property: position; to: 0 0.06 0.08; dir: alternate; dur: 1400; loop: true; easing: easeInOutSine'
+      );
+
+      targetEntity.appendChild(plane);
+
+      targetEntity.addEventListener('targetFound', () => {
+        showDetectedHud(letter);
+        showStatus(`Kartu ${letter.nama} (${letter.arab}) terdeteksi!`, 'info');
+      });
+
+      targetEntity.addEventListener('targetLost', () => {
+        if (currentDetectedLetter && currentDetectedLetter.id === letter.id) {
+          hideDetectedHud();
+          showStatus('Arahkan kamera ke kartu Hijaiyah untuk memindai.', 'info');
+        }
+      });
+
+      scene.appendChild(targetEntity);
+    });
+
+    scene.addEventListener('arReady', () => {
+      placeholderEl.classList.add('hidden');
+      isScanning = true;
+      stopBtn.disabled = false;
+      showStatus(
+        `Kamera aktif (${markerConfig.label}). Arahkan kamera ke kartu Hijaiyah.`,
+        'info'
+      );
+    });
+
+    scene.addEventListener('arError', () => {
+      showStatus(
+        'MindAR gagal memuat kamera atau file marker (.mind). Periksa izin kamera dan validitas file marker.',
+        'error'
+      );
+      stopAR();
+    });
+
+    mountEl.innerHTML = '';
+    mountEl.appendChild(scene);
+    activeSceneEl = scene;
+  }
+
+  startBtn.addEventListener('click', startAR);
+  stopBtn.addEventListener('click', stopAR);
+
+  playAudioBtn.addEventListener('click', async () => {
+    if (!currentDetectedLetter) return;
+    const result = await playLetterAudio(currentDetectedLetter);
+    showStatus(result.message, result.played ? 'info' : 'warning');
+  });
+
+  refreshMarkerInfo();
+
+  return {
+    stopAR,
+    refreshMarkerInfo,
+  };
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ngajiku",
+  "version": "1.0.0",
+  "description": "NGAJIKU - Aplikasi edukasi belajar huruf Hijaiyah berbasis Web Augmented Reality",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["hijaiyah", "web-ar", "mindar", "aframe", "vite"],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "aframe": "^1.8.0",
+    "mind-ar": "^1.2.5"
+  }
+}

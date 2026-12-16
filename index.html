@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ngajiku: Belajar Hijaiyah Lebih Terarah dengan Web AR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Scheherazade+New:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="navbar-shell">
+      <div class="navbar-pill">
+        <button type="button" class="brand" data-nav="home" aria-label="Beranda Ngajiku">
+          <span class="brand-mark arabic-font" aria-hidden="true">ن</span>
+          <span class="brand-name">Ngajiku</span>
+        </button>
+
+        <nav class="nav-links" aria-label="Menu utama">
+          <button type="button" class="nav-btn active" data-nav="home">Beranda</button>
+          <button type="button" class="nav-btn" data-nav="learn">Belajar Hijaiyah</button>
+          <button type="button" class="nav-btn" data-nav="ar">AR Scanner</button>
+        </nav>
+
+        <button type="button" class="nav-cta" data-nav="ar">
+          Mulai AR
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- 1. HALAMAN BERANDA -->
+      <section id="view-home" class="view-section active" aria-labelledby="hero-title">
+        <div class="hero-header">
+          <h1 id="hero-title" class="hero-title">
+            <span>Belajar Hijaiyah</span>
+            <br />
+            <span class="hero-title-accent">Lebih Terarah</span>
+          </h1>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-pattern" aria-hidden="true"></div>
+
+          <div class="hero-card-grid">
+            <div class="hero-copy">
+              <p class="hero-desc">
+                Kenalkan 28 huruf Hijaiyah lewat kartu interaktif, audio pelafalan bahasa Arab,
+                dan pemindaian kartu Augmented Reality langsung dari kamera browser.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-lg" data-nav="learn">
+                  <span>Mulai Belajar</span>
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" data-nav="ar">
+                  Buka AR Scanner
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-specimen" aria-label="Contoh kartu huruf Hijaiyah">
+              <div class="hero-specimen-frame">
+                <div class="hero-arabic-preview arabic-font" lang="ar">ا ب ت</div>
+              </div>
+              <p class="hero-specimen-label">28 Huruf Hijaiyah dengan Audio dan Kartu AR</p>
+            </div>
+
+            <div class="hero-tags" aria-label="Fitur belajar">
+              <span class="hero-tags-title">Fitur Belajar</span>
+              <div class="hero-tags-list">
+                <span class="hero-tag hero-tag-solid">28 Huruf</span>
+                <span class="hero-tag">Makhraj</span>
+                <span class="hero-tag">Audio MP3</span>
+                <span class="hero-tag hero-tag-solid">Web AR</span>
+                <span class="hero-tag">Kartu Interaktif</span>
+                <span class="hero-tag">Ramah Anak</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-lower">
+          <div class="method-panel">
+            <h2 class="section-heading">
+              Bagaimana Cara Belajar di <span class="text-brand">Ngajiku?</span>
+            </h2>
+            <p class="section-lead">
+              Dirancang ringkas agar anak dan pemula mudah mengenal bentuk huruf, makhraj, dan pelafalannya.
+            </p>
+            <ol class="method-list">
+              <li class="method-item">
+                <span class="method-num" aria-hidden="true">1</span>
+                <div>
+                  <h3>Kenali 28 Huruf dan Makhrajnya</h3>
+                  <p>Buka daftar huruf Hijaiyah, ketuk kartu untuk melihat cara baca serta tempat keluarnya huruf.</p>
+                </div>
+              </li>
+              <li class="method-item">
+                <span class="method-num" aria-hidden="true">2</span>
+                <div>
+                  <h3>Pindai Kartu dengan Kamera AR</h3>
+                  <p>Arahkan kamera ke kartu fisik atau gambar kartu Alif untuk memunculkan visual huruf dan suaranya.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="quick-try-panel">
+            <h3>Coba Dengarkan Pelafalan</h3>
+            <p class="quick-try-sub">Ketuk salah satu huruf di bawah untuk memutar audio MP3 langsung:</p>
+            <div class="quick-try-row" id="quick-try-row">
+              <button type="button" class="quick-letter-btn" data-quick-id="alif">
+                <span class="quick-letter-arab arabic-font" lang="ar">ا</span>
+                <span class="quick-letter-name">Alif</span>
+              </button>
+              <button type="button" class="quick-letter-btn" data-quick-id="ba">
+                <span class="quick-letter-arab arabic-font" lang="ar">ب</span>
+                <span class="quick-letter-name">Ba</span>
+              </button>
+              <button type="button" class="quick-letter-btn" data-quick-id="ta">
+                <span class="quick-letter-arab arabic-font" lang="ar">ت</span>
+                <span class="quick-letter-name">Ta</span>
+              </button>
+            </div>
+            <div id="quick-try-status" class="status-banner" role="status"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HALAMAN BELAJAR HIJAIYAH -->
+      <section id="view-learn" class="view-section" aria-labelledby="learn-title">
+        <div class="page-header">
+          <div>
+            <h2 id="learn-title">Belajar <span class="text-brand">28 Huruf Hijaiyah</span></h2>
+            <p>Ketuk kartu huruf untuk melihat detail makhraj dan mendengarkan pelafalan.</p>
+          </div>
+          <button type="button" class="btn btn-quiet" data-nav="ar">Buka AR Scanner</button>
+        </div>
+
+        <div class="learn-toolbar">
+          <div class="search-field">
+            <label for="hijaiyah-search" class="search-label">Cari huruf Hijaiyah</label>
+            <input
+              id="hijaiyah-search"
+              type="search"
+              class="search-input"
+              placeholder="Contoh: Alif, Jim, Ain..."
+              autocomplete="off"
+            />
+          </div>
+          <p id="hijaiyah-count" class="letter-count-info">Menampilkan 28 dari 28 huruf</p>
+        </div>
+
+        <div id="hijaiyah-grid" class="hijaiyah-grid" role="list"></div>
+
+        <div id="hijaiyah-empty" class="empty-state" role="status">
+          <p id="hijaiyah-empty-text">Tidak ada huruf yang cocok dengan pencarian Anda.</p>
+          <button type="button" id="reset-search-btn" class="btn btn-secondary">
+            Tampilkan Semua Huruf
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. HALAMAN AR SCANNER -->
+      <section id="view-ar" class="view-section" aria-labelledby="ar-title">
+        <div class="page-header">
+          <div>
+            <h2 id="ar-title">AR Scanner <span class="text-brand">Kartu Hijaiyah</span></h2>
+            <p>Pindai kartu Hijaiyah menggunakan kamera untuk melihat visual AR dan memutar audio.</p>
+          </div>
+        </div>
+
+        <div class="ar-layout">
+          <div class="ar-stage-card">
+            <div class="ar-viewport">
+              <div id="ar-scene-mount" class="ar-scene-mount"></div>
+
+              <div id="ar-placeholder" class="ar-placeholder">
+                <div class="ar-placeholder-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+                    <circle cx="12" cy="13" r="3.5" />
+                  </svg>
+                </div>
+                <h3>Siap Memindai Kartu Hijaiyah</h3>
+                <p class="ar-placeholder-desc">
+                  Tekan tombol Aktifkan Kamera AR di bawah, lalu arahkan kamera ke kartu Hijaiyah.
+                </p>
+              </div>
+
+              <div id="ar-detected-hud" class="ar-detected-hud" aria-live="polite">
+                <div class="ar-detected-info">
+                  <span id="ar-detected-arab" class="ar-detected-arab arabic-font" lang="ar">ا</span>
+                  <div>
+                    <div id="ar-detected-name" class="ar-detected-name">Alif</div>
+                    <div id="ar-detected-sub" class="ar-detected-sub">Dibaca: A</div>
+                  </div>
+                </div>
+                <button type="button" id="ar-play-audio-btn" class="btn btn-primary">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+                  </svg>
+                  <span>Putar Suara</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ar-controls-bar">
+              <div class="ar-controls-group">
+                <button type="button" id="ar-start-btn" class="btn btn-primary">
+                  Aktifkan Kamera AR
+                </button>
+                <button type="button" id="ar-stop-btn" class="btn btn-secondary" disabled>
+                  Matikan Kamera
+                </button>
+              </div>
+            </div>
+
+            <div class="ar-status-wrap">
+              <div id="ar-status-banner" class="status-banner" role="status"></div>
+            </div>
+          </div>
+
+          <aside class="ar-sidebar">
+            <h3>Petunjuk Cara Scan Kartu</h3>
+            <ol class="ar-guide-list">
+              <li>Pastikan ruangan cukup terang agar kamera membaca pola kartu dengan jelas.</li>
+              <li>Tekan Aktifkan Kamera AR dan pilih Izinkan saat browser meminta akses kamera.</li>
+              <li>Arahkan kamera ke kartu Hijaiyah (mulai dengan kartu Alif untuk pengujian).</li>
+              <li>Tahan posisi kartu sekitar 20 sampai 30 cm dari kamera hingga visual AR muncul.</li>
+              <li>Tekan tombol Putar Suara untuk mendengarkan pelafalan huruf.</li>
+            </ol>
+
+            <div class="ar-mode-box">
+              <span class="ar-mode-label">Status Marker AR</span>
+              <div id="ar-mode-text">Memeriksa folder public/markers/...</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="footer-brand-head">
+            <span class="brand-mark brand-mark-sm arabic-font" aria-hidden="true">ن</span>
+            <span class="footer-brand-name">Ngajiku</span>
+          </div>
+          <p class="footer-desc">
+            Aplikasi edukasi huruf Hijaiyah interaktif berbasis Web Augmented Reality dan audio pelafalan bahasa Arab.
+          </p>
+        </div>
+
+        <div class="footer-nav">
+          <h4>Navigasi</h4>
+          <ul>
+            <li><button type="button" class="footer-link" data-nav="home">Beranda</button></li>
+            <li><button type="button" class="footer-link" data-nav="learn">Belajar Hijaiyah</button></li>
+            <li><button type="button" class="footer-link" data-nav="ar">AR Scanner</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-meta">
+          <h4>Teknologi</h4>
+          <p>28 Huruf Hijaiyah • HTML5 Audio • MindAR.js</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal Detail Huruf -->
+    <div id="letter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-letter-name">
+      <div class="modal-card">
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="Tutup detail huruf">
+          ×
+        </button>
+        <div id="modal-letter-arab" class="modal-arab arabic-font" lang="ar">ا</div>
+        <h3 id="modal-letter-name" class="modal-title">Alif</h3>
+        <span id="modal-letter-latin" class="modal-latin">Dibaca: A</span>
+        <p id="modal-letter-makhraj" class="modal-makhraj"></p>
+        <button type="button" id="modal-play-audio-btn" class="btn btn-primary modal-audio-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          </svg>
+          <span>Putar Pelafalan</span>
+        </button>
+        <div id="modal-audio-status" class="status-banner" role="status"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

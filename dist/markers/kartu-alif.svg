@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="40" fill="#fdfbf7" />
+  <rect x="24" y="24" width="552" height="552" rx="32" fill="none" stroke="#059669" stroke-width="14" />
+  <rect x="52" y="52" width="496" height="496" rx="24" fill="#ecfdf5" stroke="#10b981" stroke-width="4" stroke-dasharray="14 10" />
+  <!-- Penanda sudut kontras tinggi untuk membantu feature tracking MindAR -->
+  <circle cx="88" cy="88" r="14" fill="#047857" />
+  <circle cx="512" cy="88" r="14" fill="#047857" />
+  <circle cx="88" cy="512" r="14" fill="#047857" />
+  <circle cx="512" cy="512" r="14" fill="#047857" />
+  <text x="300" y="310" text-anchor="middle" font-family="Amiri, Noto Naskh Arabic, serif" font-size="250" font-weight="700" fill="#047857">ا</text>
+  <text x="300" y="455" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="56" font-weight="800" fill="#065f46">ALIF</text>
+  <text x="300" y="505" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="26" font-weight="700" fill="#059669">Kartu AR NGAJIKU</text>
+</svg>
