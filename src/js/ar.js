@@ -64,11 +64,21 @@ function registerHijaiyahAframeComponent() {
       const texture = new window.THREE.CanvasTexture(canvas);
       texture.needsUpdate = true;
 
-      const mesh = this.el.getObject3D('mesh');
-      if (mesh) {
-        mesh.material.map = texture;
-        mesh.material.transparent = true;
-        mesh.material.needsUpdate = true;
+      const applyTexture = () => {
+        const mesh = this.el.getObject3D('mesh');
+        if (mesh && mesh.material) {
+          mesh.material.map = texture;
+          mesh.material.transparent = true;
+          mesh.material.needsUpdate = true;
+          return true;
+        }
+        return false;
+      };
+
+      if (!applyTexture()) {
+        this.el.addEventListener('object3dset', () => {
+          applyTexture();
+        }, { once: true });
       }
     },
   });
@@ -124,22 +134,20 @@ export async function detectAvailableMarkerConfig() {
 }
 
 /**
- * Memeriksa izin kamera sebelum MindAR mengambil alih stream.
+ * Memeriksa dukungan browser dan konteks aman sebelum MindAR membuka kamera.
+ * Tidak membuka & menutup stream lebih dulu agar kamera tidak terkunci ganda.
  */
-async function verifyCameraPermission() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+function ensureCameraSupported() {
+  if (!window.isSecureContext) {
     throw new Error(
-      'Browser ini tidak mendukung akses kamera. Gunakan browser modern (Chrome/Safari) melalui HTTPS atau localhost.'
+      'Kamera hanya bisa diakses melalui HTTPS atau localhost. Buka aplikasi lewat https:// atau http://localhost.'
     );
   }
-
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'environment' },
-    audio: false,
-  });
-
-  // Lepaskan stream sementara agar MindAR dapat membuka kamera tanpa bentrok
-  stream.getTracks().forEach((track) => track.stop());
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error(
+      'Browser ini tidak mendukung akses kamera. Gunakan browser modern (Chrome/Safari) versi terbaru.'
+    );
+  }
 }
 
 function formatCameraError(error) {
@@ -257,7 +265,7 @@ export function initARScanner(elements) {
     showStatus('Meminta izin kamera dan menyiapkan MindAR...', 'info');
 
     try {
-      await verifyCameraPermission();
+      ensureCameraSupported();
     } catch (err) {
       startBtn.disabled = false;
       showStatus(formatCameraError(err), 'error');
@@ -323,17 +331,30 @@ export function initARScanner(elements) {
       placeholderEl.classList.add('hidden');
       isScanning = true;
       stopBtn.disabled = false;
+
+      // Pastikan elemen video dari MindAR tampil di atas background & aktif di Safari/mobile
+      mountEl.querySelectorAll('video').forEach((video) => {
+        video.setAttribute('playsinline', '');
+        video.muted = true;
+        video.style.zIndex = '1';
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      });
+
       showStatus(
         `Kamera aktif (${markerConfig.label}). Arahkan kamera ke kartu Hijaiyah.`,
         'info'
       );
     });
 
-    scene.addEventListener('arError', () => {
-      showStatus(
-        'MindAR gagal memuat kamera atau file marker (.mind). Periksa izin kamera dan validitas file marker.',
-        'error'
-      );
+    scene.addEventListener('arError', (event) => {
+      const detailError = event?.detail?.error;
+      const reason =
+        detailError === 'VIDEO_FAIL'
+          ? 'Gagal membuka kamera. Pastikan izin kamera diizinkan dan kamera tidak dipakai aplikasi lain.'
+          : 'MindAR gagal memuat kamera atau file marker (.mind). Periksa izin kamera dan file marker.';
+      showStatus(reason, 'error');
       stopAR();
     });
 
