@@ -48,9 +48,109 @@ function computeOtsuThreshold(gray) {
 }
 
 /**
- * Mengubah ImageData menjadi vektor fitur 48x48 ternormalisasi (terpusat & terblur ringan).
+ * Segmentasi adaptif berbasis integral image agar tahan terhadap silau layar HP/pencahayaan tidak merata.
  */
-function extractFeatureVector(imageData) {
+function computeAdaptiveMask(gray, width, height, invert) {
+  const integral = new Uint32Array((width + 1) * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < width; x++) {
+      rowSum += gray[y * width + x];
+      integral[(y + 1) * (width + 1) + (x + 1)] =
+        integral[y * (width + 1) + (x + 1)] + rowSum;
+    }
+  }
+
+  const radius = Math.max(8, Math.floor(Math.min(width, height) * 0.12));
+  const bias = 14;
+  const mask = new Uint8Array(width * height);
+
+  for (let y = 0; y < height; y++) {
+    const y1 = Math.max(0, y - radius);
+    const y2 = Math.min(height - 1, y + radius);
+    for (let x = 0; x < width; x++) {
+      const x1 = Math.max(0, x - radius);
+      const x2 = Math.min(width - 1, x + radius);
+      const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+      const sum =
+        integral[(y2 + 1) * (width + 1) + (x2 + 1)] -
+        integral[y1 * (width + 1) + (x2 + 1)] -
+        integral[(y2 + 1) * (width + 1) + x1] +
+        integral[y1 * (width + 1) + x1];
+      const localMean = sum / area;
+      const val = gray[y * width + x];
+      const isFg = invert ? val > localMean + bias : val < localMean - bias;
+      if (isFg) mask[y * width + x] = 1;
+    }
+  }
+  return mask;
+}
+
+/**
+ * Menghapus komponen yang menempel di tepi luar (misal bingkai layar HP/bayangan)
+ * jika masih ada komponen huruf di area tengah.
+ */
+function stripBorderNoise(mask, width, height) {
+  const visited = new Uint8Array(width * height);
+  const cleaned = new Uint8Array(mask);
+  const queue = new Int32Array(width * height);
+
+  const floodClearFrom = (startIdx) => {
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = startIdx;
+    visited[startIdx] = 1;
+    const blob = [];
+
+    while (head < tail) {
+      const idx = queue[head++];
+      blob.push(idx);
+      const x = idx % width;
+      const y = (idx - x) / width;
+
+      const neighbors = [
+        x > 0 ? idx - 1 : -1,
+        x < width - 1 ? idx + 1 : -1,
+        y > 0 ? idx - width : -1,
+        y < height - 1 ? idx + width : -1,
+      ];
+
+      for (const n of neighbors) {
+        if (n >= 0 && !visited[n] && cleaned[n]) {
+          visited[n] = 1;
+          queue[tail++] = n;
+        }
+      }
+    }
+
+    // Jika blob menyentuh tepi dan bukan satu-satunya isi, hapus
+    if (blob.length < width * height * 0.45) {
+      for (const p of blob) cleaned[p] = 0;
+    }
+  };
+
+  for (let x = 0; x < width; x++) {
+    if (cleaned[x] && !visited[x]) floodClearFrom(x);
+    const bot = (height - 1) * width + x;
+    if (cleaned[bot] && !visited[bot]) floodClearFrom(bot);
+  }
+  for (let y = 0; y < height; y++) {
+    const left = y * width;
+    if (cleaned[left] && !visited[left]) floodClearFrom(left);
+    const right = y * width + (width - 1);
+    if (cleaned[right] && !visited[right]) floodClearFrom(right);
+  }
+
+  // Hitung sisa piksel tengah; jika terlalu sedikit, kembalikan mask asli
+  let remaining = 0;
+  for (let i = 0; i < cleaned.length; i++) if (cleaned[i]) remaining++;
+  return remaining >= 20 ? cleaned : mask;
+}
+
+/**
+ * Mengubah ImageData menjadi vektor fitur 48x48 ternormalisasi.
+ */
+function extractFeatureVector(imageData, useAdaptive = true) {
   const { width, height, data } = imageData;
   const total = width * height;
   const gray = new Uint8Array(total);
@@ -77,7 +177,17 @@ function extractFeatureVector(imageData) {
   }
   const invert = darkBorderCount > borderCount * 0.55;
 
-  const mask = new Uint8Array(total);
+  let mask;
+  if (useAdaptive) {
+    mask = computeAdaptiveMask(gray, width, height, invert);
+    mask = stripBorderNoise(mask, width, height);
+  } else {
+    mask = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
+      mask[i] = invert ? (gray[i] > threshold ? 1 : 0) : (gray[i] < threshold ? 1 : 0);
+    }
+  }
+
   let minX = width;
   let minY = height;
   let maxX = -1;
@@ -86,10 +196,7 @@ function extractFeatureVector(imageData) {
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const i = y * width + x;
-      const isFg = invert ? gray[i] > threshold : gray[i] < threshold;
-      if (isFg) {
-        mask[i] = 1;
+      if (mask[y * width + x]) {
         fgCount++;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -99,8 +206,7 @@ function extractFeatureVector(imageData) {
     }
   }
 
-  // Tolak jika hampir kosong atau penuh blok
-  if (fgCount < 12 || fgCount > total * 0.85 || maxX <= minX || maxY <= minY) {
+  if (fgCount < 16 || fgCount > total * 0.85 || maxX <= minX || maxY <= minY) {
     return null;
   }
 
@@ -179,7 +285,7 @@ function buildTemplates() {
       ctx.textBaseline = 'middle';
       ctx.fillText(letter.arab, 64, 66);
 
-      const vec = extractFeatureVector(ctx.getImageData(0, 0, 128, 128));
+      const vec = extractFeatureVector(ctx.getImageData(0, 0, 128, 128), false);
       if (vec) vectors.push(vec);
     }
     return { letter, vectors };
@@ -190,12 +296,11 @@ function buildTemplates() {
 
 /**
  * Mengenali huruf Hijaiyah dari ImageData kanvas.
- * Mengembalikan kandidat terbaik dan 3 kandidat teratas.
  */
 export function recognizeHijaiyahFromImageData(imageData) {
-  const inputVec = extractFeatureVector(imageData);
+  const inputVec = extractFeatureVector(imageData, true);
   if (!inputVec) {
-    return { matched: false, candidates: [] };
+    return { matched: false, best: null, candidates: [] };
   }
 
   const templates = buildTemplates();
@@ -210,7 +315,7 @@ export function recognizeHijaiyahFromImageData(imageData) {
 
   scored.sort((a, b) => b.score - a.score);
   const top = scored[0];
-  const matched = Boolean(top && top.score >= 0.36);
+  const matched = Boolean(top && top.score >= 0.34);
 
   return {
     matched,
@@ -224,12 +329,12 @@ export function recognizeHijaiyahFromImageData(imageData) {
  */
 export function recognizeFromVideoElement(videoEl) {
   if (!videoEl || videoEl.videoWidth === 0 || videoEl.videoHeight === 0) {
-    return { matched: false, candidates: [] };
+    return { matched: false, best: null, candidates: [] };
   }
 
   const vw = videoEl.videoWidth;
   const vh = videoEl.videoHeight;
-  const cropSize = Math.round(Math.min(vw, vh) * 0.56);
+  const cropSize = Math.round(Math.min(vw, vh) * 0.48);
   const sx = Math.floor((vw - cropSize) / 2);
   const sy = Math.floor((vh - cropSize) / 2);
 

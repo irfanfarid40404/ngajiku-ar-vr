@@ -8,6 +8,8 @@ const MARKER_ALL_28 = '/markers/targets.mind';
 let activeSceneEl = null;
 let currentDetectedLetter = null;
 let isScanning = false;
+let autoScanTimer = null;
+let mindarTargetActive = false;
 
 /**
  * Mendaftarkan komponen A-Frame kustom `hijaiyah-card` untuk merender huruf Arab
@@ -280,6 +282,11 @@ export function initARScanner(elements) {
 
   async function stopAR() {
     stopAudio();
+    if (autoScanTimer) {
+      clearInterval(autoScanTimer);
+      autoScanTimer = null;
+    }
+    mindarTargetActive = false;
     hideDetectedHud();
     clearCandidates();
 
@@ -387,14 +394,17 @@ export function initARScanner(elements) {
       targetEntity.appendChild(plane);
 
       targetEntity.addEventListener('targetFound', () => {
+        mindarTargetActive = true;
+        clearCandidates();
         showDetectedHud(letter);
         showStatus(`Kartu ${letter.nama} (${letter.arab}) terdeteksi!`, 'info');
       });
 
       targetEntity.addEventListener('targetLost', () => {
+        mindarTargetActive = false;
         if (currentDetectedLetter && currentDetectedLetter.id === letter.id) {
           hideDetectedHud();
-          showStatus('Arahkan kamera ke kartu Hijaiyah untuk memindai.', 'info');
+          showStatus('Arahkan kamera ke kartu atau huruf Hijaiyah untuk memindai.', 'info');
         }
       });
 
@@ -419,9 +429,22 @@ export function initARScanner(elements) {
       });
 
       showStatus(
-        `Kamera aktif (${markerConfig.label}). Arahkan ke kartu AR atau tekan "Kenali Huruf (Bebas)" untuk gambar dari internet/buku.`,
+        `Kamera aktif (${markerConfig.label}). Arahkan huruf ke dalam kotak fokus untuk scan otomatis, atau tekan "Kenali Huruf (Bebas)".`,
         'info'
       );
+
+      // Jalankan scan otomatis berkala agar gambar huruf dari Google/buku langsung terbaca tanpa klik
+      if (autoScanTimer) clearInterval(autoScanTimer);
+      autoScanTimer = setInterval(() => {
+        if (!isScanning || mindarTargetActive) return;
+        const videoEl = mountEl.querySelector('video');
+        if (!videoEl || videoEl.readyState < 2) return;
+
+        const result = recognizeFromVideoElement(videoEl);
+        if (result.matched && result.best && result.best.score >= 0.46) {
+          applyRecognitionResult(result, 'Deteksi otomatis');
+        }
+      }, 850);
     });
 
     scene.addEventListener('arError', (event) => {
