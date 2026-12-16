@@ -15,8 +15,13 @@
     <header class="navbar-shell">
       <div class="navbar-pill">
         <button type="button" class="brand" data-nav="home" aria-label="Beranda Ngajiku">
-          <span class="brand-mark arabic-font" aria-hidden="true">ن</span>
-          <span class="brand-name">Ngajiku</span>
+          <img
+            src="/logo-ngajiku-mark-teal.png"
+            alt="Ngajiku"
+            width="120"
+            height="36"
+            class="brand-logo"
+          />
         </button>
 
         <nav class="nav-links" aria-label="Menu utama">
@@ -28,83 +33,206 @@
         <button type="button" class="nav-cta" data-nav="ar">
           Mulai AR
         </button>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
       </div>
     </header>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+    <aside id="mobile-drawer" class="mobile-drawer" aria-label="Menu navigasi mobile" aria-hidden="true">
+      <div class="mobile-drawer-head">
+        <img
+          src="/logo-ngajiku-mark-teal.png"
+          alt="Ngajiku"
+          width="110"
+          height="32"
+          class="brand-logo brand-logo-sm"
+        />
+        <button type="button" id="mobile-drawer-close" class="mobile-drawer-close" aria-label="Tutup menu">
+          ×
+        </button>
+      </div>
+
+      <nav class="mobile-drawer-nav" aria-label="Menu mobile">
+        <button type="button" class="nav-btn mobile-nav-btn active" data-nav="home">Beranda</button>
+        <button type="button" class="nav-btn mobile-nav-btn" data-nav="learn">Belajar Hijaiyah</button>
+        <button type="button" class="nav-btn mobile-nav-btn" data-nav="ar">AR Scanner</button>
+      </nav>
+
+      <div class="mobile-drawer-footer">
+        <button type="button" class="btn btn-primary btn-pill mobile-drawer-cta" data-nav="ar">
+          Mulai AR Scanner
+        </button>
+      </div>
+    </aside>
 
     <main class="app-main">
       <!-- 1. HALAMAN BERANDA -->
       <section id="view-home" class="view-section active" aria-labelledby="hero-title">
-        <div class="hero-header">
-          <h1 id="hero-title" class="hero-title">
-            <span>Belajar Hijaiyah</span>
-            <br />
-            <span class="hero-title-accent">Lebih Terarah</span>
-          </h1>
-        </div>
+        <div class="hero-stage">
+          <div class="hero-stage-bg" aria-hidden="true"></div>
 
-        <div class="hero-card">
-          <div class="hero-card-pattern" aria-hidden="true"></div>
-
-          <div class="hero-card-grid">
+          <div class="hero-stage-grid">
             <div class="hero-copy">
+              <h1 id="hero-title" class="hero-title">
+                <span>Belajar Hijaiyah</span>
+                <br />
+                <span class="hero-title-accent">Lebih Terarah</span>
+              </h1>
               <p class="hero-desc">
-                Kenalkan 28 huruf Hijaiyah lewat kartu interaktif, audio pelafalan bahasa Arab,
-                dan pemindaian kartu Augmented Reality langsung dari kamera browser.
+                Kenali 28 huruf Hijaiyah dengan mudah melalui audio pelafalan, panduan makhraj, dan kartu Augmented Reality interaktif.
               </p>
+              <svg class="hero-underline" viewBox="0 0 120 12" fill="none" aria-hidden="true">
+                <path d="M2 8.5C34 2.5 84 2 118 7.5" stroke="#039B8F" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
               <div class="hero-actions">
-                <button type="button" class="btn btn-primary btn-lg" data-nav="learn">
+                <button type="button" class="btn btn-primary btn-pill btn-lg" data-nav="learn">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
                   <span>Mulai Belajar</span>
                   <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <path d="M5 12h14" />
                     <path d="m12 5 7 7-7 7" />
                   </svg>
                 </button>
-                <button type="button" class="btn btn-secondary btn-lg" data-nav="ar">
-                  Buka AR Scanner
+                <button type="button" class="btn btn-secondary btn-pill btn-lg" data-nav="ar">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M20 7V5a2 2 0 0 0-2-2h-2" />
+                    <path d="M4 17v2a2 2 0 0 0 2 2h2" />
+                    <path d="M20 17v2a2 2 0 0 1-2 2h-2" />
+                    <rect x="7" y="7" width="10" height="10" rx="2" />
+                  </svg>
+                  <span>Buka AR Scanner</span>
                 </button>
               </div>
             </div>
 
-            <div class="hero-specimen" aria-label="Contoh kartu huruf Hijaiyah">
-              <div class="hero-specimen-frame">
-                <div class="hero-arabic-preview arabic-font" lang="ar">ا ب ت</div>
-              </div>
-              <p class="hero-specimen-label">28 Huruf Hijaiyah dengan Audio dan Kartu AR</p>
+            <div class="hero-visual">
+              <img
+                src="/hero-student.png"
+                alt="Anak laki-laki memegang Al-Qur'an"
+                width="1024"
+                height="1024"
+                fetchpriority="high"
+                class="hero-student-img"
+              />
             </div>
 
-            <div class="hero-tags" aria-label="Fitur belajar">
-              <span class="hero-tags-title">Fitur Belajar</span>
-              <div class="hero-tags-list">
-                <span class="hero-tag hero-tag-solid">28 Huruf</span>
-                <span class="hero-tag">Makhraj</span>
-                <span class="hero-tag">Audio MP3</span>
-                <span class="hero-tag hero-tag-solid">Web AR</span>
-                <span class="hero-tag">Kartu Interaktif</span>
-                <span class="hero-tag">Ramah Anak</span>
+            <aside class="hero-features-card" aria-label="Fitur Belajar">
+              <div class="hero-features-head">
+                <svg class="hero-features-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                </svg>
+                <span>Fitur Belajar</span>
               </div>
-            </div>
+              <ul class="hero-features-list">
+                <li class="hero-feature-item">
+                  <span class="hero-feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                      <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Audio MP3</strong>
+                    <span>Dengar &amp; ulangi</span>
+                  </div>
+                </li>
+                <li class="hero-feature-item">
+                  <span class="hero-feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                      <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Web AR</strong>
+                    <span>Scan kartu Hijaiyah</span>
+                  </div>
+                </li>
+                <li class="hero-feature-item">
+                  <span class="hero-feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="16" rx="3" />
+                      <path d="M8 10h8M8 14h5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Kartu Interaktif</strong>
+                    <span>Belajar sambil bermain</span>
+                  </div>
+                </li>
+                <li class="hero-feature-item">
+                  <span class="hero-feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Ramah Anak</strong>
+                    <span>Mudah dipahami</span>
+                  </div>
+                </li>
+              </ul>
+            </aside>
           </div>
         </div>
 
         <div class="home-lower">
           <div class="method-panel">
-            <h2 class="section-heading">
-              Bagaimana Cara Belajar di <span class="text-brand">Ngajiku?</span>
-            </h2>
+            <div class="method-heading-row">
+              <span class="method-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </span>
+              <h2 class="section-heading">
+                Bagaimana Cara Belajar di <span class="text-brand">Ngajiku?</span>
+              </h2>
+            </div>
             <p class="section-lead">
               Dirancang ringkas agar anak dan pemula mudah mengenal bentuk huruf, makhraj, dan pelafalannya.
             </p>
             <ol class="method-list">
-              <li class="method-item">
+              <li class="method-card">
                 <span class="method-num" aria-hidden="true">1</span>
-                <div>
+                <div class="method-thumb" aria-hidden="true">
+                  <div class="method-thumb-card">
+                    <span class="arabic-font">ا</span>
+                    <small>Alif</small>
+                  </div>
+                </div>
+                <div class="method-card-body">
                   <h3>Kenali 28 Huruf dan Makhrajnya</h3>
                   <p>Buka daftar huruf Hijaiyah, ketuk kartu untuk melihat cara baca serta tempat keluarnya huruf.</p>
                 </div>
               </li>
-              <li class="method-item">
+              <li class="method-card">
                 <span class="method-num" aria-hidden="true">2</span>
-                <div>
+                <div class="method-thumb method-thumb-ar" aria-hidden="true">
+                  <div class="method-thumb-tablet">
+                    <span class="arabic-font">ب</span>
+                  </div>
+                </div>
+                <div class="method-card-body">
                   <h3>Pindai Kartu dengan Kamera AR</h3>
                   <p>Arahkan kamera ke kartu fisik atau gambar kartu Alif untuk memunculkan visual huruf dan suaranya.</p>
                 </div>
@@ -113,23 +241,43 @@
           </div>
 
           <div class="quick-try-panel">
-            <h3>Coba Dengarkan Pelafalan</h3>
-            <p class="quick-try-sub">Ketuk salah satu huruf di bawah untuk memutar audio MP3 langsung:</p>
-            <div class="quick-try-row" id="quick-try-row">
-              <button type="button" class="quick-letter-btn" data-quick-id="alif">
-                <span class="quick-letter-arab arabic-font" lang="ar">ا</span>
-                <span class="quick-letter-name">Alif</span>
-              </button>
-              <button type="button" class="quick-letter-btn" data-quick-id="ba">
-                <span class="quick-letter-arab arabic-font" lang="ar">ب</span>
-                <span class="quick-letter-name">Ba</span>
-              </button>
-              <button type="button" class="quick-letter-btn" data-quick-id="ta">
-                <span class="quick-letter-arab arabic-font" lang="ar">ت</span>
-                <span class="quick-letter-name">Ta</span>
-              </button>
+            <div class="quick-try-header">
+              <div class="quick-try-header-top">
+                <div class="quick-try-title-wrap">
+                  <span class="quick-try-head-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                      <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                    </svg>
+                  </span>
+                  <h3>Coba Dengarkan Pelafalan</h3>
+                </div>
+                <svg class="quick-try-wave" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+                  <path d="M2 7v6M7 4v12M12 2v16M17 5v10M22 3v14M26 7v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+                </svg>
+              </div>
+              <p class="quick-try-sub">Ketuk salah satu huruf di bawah untuk memutar audio MP3 langsung.</p>
             </div>
-            <div id="quick-try-status" class="status-banner" role="status"></div>
+
+            <div class="quick-try-body">
+              <div class="quick-try-row" id="quick-try-row">
+                <button type="button" class="quick-letter-btn" data-quick-id="alif">
+                  <span class="quick-letter-arab arabic-font" lang="ar">ا</span>
+                  <span class="quick-letter-name">Alif</span>
+                </button>
+                <button type="button" class="quick-letter-btn" data-quick-id="ba">
+                  <span class="quick-letter-arab arabic-font" lang="ar">ب</span>
+                  <span class="quick-letter-name">Ba</span>
+                </button>
+                <button type="button" class="quick-letter-btn" data-quick-id="ta">
+                  <span class="quick-letter-arab arabic-font" lang="ar">ت</span>
+                  <span class="quick-letter-name">Ta</span>
+                </button>
+              </div>
+              <div id="quick-try-status" class="status-banner show info" role="status">
+                Ketuk salah satu huruf di atas untuk memutar pelafalan
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -248,34 +396,6 @@
         </div>
       </section>
     </main>
-
-    <footer class="app-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <div class="footer-brand-head">
-            <span class="brand-mark brand-mark-sm arabic-font" aria-hidden="true">ن</span>
-            <span class="footer-brand-name">Ngajiku</span>
-          </div>
-          <p class="footer-desc">
-            Aplikasi edukasi huruf Hijaiyah interaktif berbasis Web Augmented Reality dan audio pelafalan bahasa Arab.
-          </p>
-        </div>
-
-        <div class="footer-nav">
-          <h4>Navigasi</h4>
-          <ul>
-            <li><button type="button" class="footer-link" data-nav="home">Beranda</button></li>
-            <li><button type="button" class="footer-link" data-nav="learn">Belajar Hijaiyah</button></li>
-            <li><button type="button" class="footer-link" data-nav="ar">AR Scanner</button></li>
-          </ul>
-        </div>
-
-        <div class="footer-meta">
-          <h4>Teknologi</h4>
-          <p>28 Huruf Hijaiyah • HTML5 Audio • MindAR.js</p>
-        </div>
-      </div>
-    </footer>
 
     <!-- Modal Detail Huruf -->
     <div id="letter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-letter-name">

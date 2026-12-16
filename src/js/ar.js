@@ -28,37 +28,37 @@ function registerHijaiyahAframeComponent() {
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
 
-      // Latar belakang kartu AR cream-putih dengan bingkai emerald
-      ctx.fillStyle = '#fdfbf7';
+      // Latar belakang kartu AR putih bersih dengan bingkai Ngajiku Teal (#039B8F)
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.roundRect(16, 16, 480, 480, 48);
       ctx.fill();
 
       ctx.lineWidth = 18;
-      ctx.strokeStyle = '#059669';
+      ctx.strokeStyle = '#039b8f';
       ctx.stroke();
 
-      // Lingkaran aksen di tengah atas
-      ctx.fillStyle = '#ecfdf5';
+      // Lingkaran aksen di tengah atas (#EBF8F6)
+      ctx.fillStyle = '#ebf8f6';
       ctx.beginPath();
       ctx.arc(256, 205, 130, 0, Math.PI * 2);
       ctx.fill();
 
-      // Huruf Arab
-      ctx.fillStyle = '#047857';
-      ctx.font = 'bold 190px "Amiri", "Noto Naskh Arabic", serif';
+      // Huruf Arab (Scheherazade New, #02665C)
+      ctx.fillStyle = '#02665c';
+      ctx.font = 'bold 190px "Scheherazade New", "Amiri", "Noto Naskh Arabic", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(this.data.arab, 256, 205);
 
-      // Nama huruf
-      ctx.fillStyle = '#065f46';
-      ctx.font = 'bold 52px "Nunito", sans-serif';
+      // Nama huruf (Outfit, #0F172A)
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 52px "Outfit", "DM Sans", sans-serif';
       ctx.fillText(this.data.nama, 256, 395);
 
-      // Cara baca
-      ctx.fillStyle = '#4b5563';
-      ctx.font = '600 28px "Nunito", sans-serif';
+      // Cara baca (DM Sans, #64748B)
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 28px "DM Sans", sans-serif';
       ctx.fillText(`Dibaca: ${this.data.latin}`, 256, 446);
 
       const texture = new window.THREE.CanvasTexture(canvas);

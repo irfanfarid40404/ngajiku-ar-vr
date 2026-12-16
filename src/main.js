@@ -13,6 +13,10 @@ const viewSections = {
 };
 
 const navButtons = document.querySelectorAll('[data-nav]');
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileDrawerEl = document.getElementById('mobile-drawer');
+const mobileDrawerBackdropEl = document.getElementById('mobile-drawer-backdrop');
+const mobileDrawerCloseBtn = document.getElementById('mobile-drawer-close');
 const hijaiyahGridEl = document.getElementById('hijaiyah-grid');
 const searchInputEl = document.getElementById('hijaiyah-search');
 const countInfoEl = document.getElementById('hijaiyah-count');
@@ -52,8 +56,36 @@ const arController = initARScanner({
   playAudioBtn: document.getElementById('ar-play-audio-btn'),
 });
 
+function openMobileDrawer() {
+  if (!mobileDrawerEl || !mobileDrawerBackdropEl || !mobileMenuBtn) return;
+  mobileDrawerEl.classList.add('open');
+  mobileDrawerBackdropEl.classList.add('open');
+  mobileDrawerEl.setAttribute('aria-hidden', 'false');
+  mobileDrawerBackdropEl.setAttribute('aria-hidden', 'false');
+  mobileMenuBtn.setAttribute('aria-expanded', 'true');
+  mobileDrawerCloseBtn?.focus();
+}
+
+function closeMobileDrawer(restoreFocus = true) {
+  if (!mobileDrawerEl || !mobileDrawerBackdropEl || !mobileMenuBtn) return;
+  if (!mobileDrawerEl.classList.contains('open')) return;
+  mobileDrawerEl.classList.remove('open');
+  mobileDrawerBackdropEl.classList.remove('open');
+  mobileDrawerEl.setAttribute('aria-hidden', 'true');
+  mobileDrawerBackdropEl.setAttribute('aria-hidden', 'true');
+  mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) {
+    mobileMenuBtn.focus();
+  }
+}
+
+mobileMenuBtn?.addEventListener('click', openMobileDrawer);
+mobileDrawerCloseBtn?.addEventListener('click', () => closeMobileDrawer(true));
+mobileDrawerBackdropEl?.addEventListener('click', () => closeMobileDrawer(true));
+
 function switchView(targetView) {
   if (!viewSections[targetView]) return;
+  closeMobileDrawer(false);
 
   if (targetView !== 'ar') {
     arController.stopAR();
@@ -119,8 +151,12 @@ modalEl.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && modalEl.classList.contains('open')) {
-    closeLetterModal();
+  if (event.key === 'Escape') {
+    if (modalEl.classList.contains('open')) {
+      closeLetterModal();
+    } else if (mobileDrawerEl?.classList.contains('open')) {
+      closeMobileDrawer(true);
+    }
   }
 });
 
@@ -164,10 +200,32 @@ function renderHijaiyahGrid(filterQuery = '') {
     card.setAttribute('role', 'listitem');
     card.setAttribute('aria-label', `Huruf ${letter.nama}, dibaca ${letter.latin}`);
 
+    const topRow = document.createElement('div');
+    topRow.className = 'letter-card-top';
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'letter-card-num';
+    numSpan.textContent = String(letter.index + 1).padStart(2, '0');
+
+    const audioHint = document.createElement('span');
+    audioHint.className = 'letter-card-audio-hint';
+    audioHint.setAttribute('aria-hidden', 'true');
+    audioHint.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+
+    topRow.append(numSpan, audioHint);
+
+    const stage = document.createElement('div');
+    stage.className = 'letter-card-stage';
+
     const arabSpan = document.createElement('span');
     arabSpan.className = 'letter-card-arab arabic-font';
     arabSpan.setAttribute('lang', 'ar');
     arabSpan.textContent = letter.arab;
+    stage.appendChild(arabSpan);
+
+    const footerRow = document.createElement('div');
+    footerRow.className = 'letter-card-footer';
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'letter-card-name';
@@ -177,7 +235,9 @@ function renderHijaiyahGrid(filterQuery = '') {
     latinSpan.className = 'letter-card-latin';
     latinSpan.textContent = letter.latin;
 
-    card.append(arabSpan, nameSpan, latinSpan);
+    footerRow.append(nameSpan, latinSpan);
+
+    card.append(topRow, stage, footerRow);
     card.addEventListener('click', () => openLetterModal(letter, card));
     fragment.appendChild(card);
   });
